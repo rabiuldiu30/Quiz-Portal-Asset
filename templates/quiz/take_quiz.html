@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}{{ quiz.title }} - Quiz Portal{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4 mb-4" style="background: linear-gradient(135deg, #4361ee, #7209b7); color: white;">
+            <h3 class="fw-bold mb-1">{{ quiz.title }}</h3>
+            <p class="mb-0 opacity-75">{{ quiz.description }}</p>
+            <div class="mt-2"><span class="badge bg-light text-dark">{{ questions|length }} Questions</span></div>
+        </div>
+
+        <form method="post" id="quizForm">
+            {% csrf_token %}
+            {% for question in questions %}
+            <div class="card mb-3 p-4" id="q{{ forloop.counter }}">
+                <div class="d-flex align-items-start gap-3">
+                    <span class="badge rounded-pill" style="background:#4361ee;font-size:.9rem;min-width:32px;padding:8px">{{ forloop.counter }}</span>
+                    <div class="flex-grow-1">
+                        <p class="fw-semibold mb-3">{{ question.question }}</p>
+                        {% for option in question.shuffled_options %}
+                        <div class="form-check mb-2 p-3 rounded-3 border" 
+                             style="cursor:pointer" 
+                             onclick="this.querySelector('input').click(); this.classList.toggle('border-primary'); this.classList.toggle('bg-primary'); this.classList.toggle('text-white')">
+                            <input class="form-check-input" type="radio" 
+                                   name="question_{{ question.id }}" 
+                                   value="{{ option.id }}" 
+                                   id="opt_{{ option.id }}" style="display:none">
+                            <label class="form-check-label w-100" for="opt_{{ option.id }}" style="cursor:pointer">
+                                {{ option.option }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="card p-4 text-center">
+                <p class="text-muted mb-3">Make sure you've answered all questions before submitting.</p>
+                <button type="submit" class="btn btn-primary px-5 py-2" onclick="return confirm('Submit quiz? You cannot retake it.')">
+                    <i class="fas fa-paper-plane me-2"></i>Submit Quiz
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %} {% block title %}Dashboard - Quiz Portal{% endblock %}
+{% block content %}
+<div class="row mb-4">
+  <div class="col-12">
+    <div
+      class="card p-4"
+      style="
+        background: linear-gradient(135deg, #4361ee, #7209b7);
+        color: white;
+      "
+    >
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h2 class="fw-bold mb-1">Hello, {{ participant.name }}</h2>
+          <p class="mb-0 opacity-75">
+            {{ participant.institution }} &bull; Class: {{ participant.student_class }}
+          </p>
+        </div>
+        <div class="text-end">
+          <div class="h4 mb-0">{{ attempts.count }}</div>
+          <small class="opacity-75">Quizzes Taken</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if attempts %}
+<div class="row mb-4">
+  <div class="col-12">
+    <h5 class="fw-bold mb-3">
+      Your Results
+    </h5>
+    <div class="row g-3">
+      {% for attempt in attempts %}
+      <div class="col-md-4">
+        <div class="card p-3 text-center">
+          <div class="h5 fw-bold text-primary mb-0">
+            {{ attempt.score }}/{{ attempt.total_questions }}
+          </div>
+          <div class="text-muted small">{{ attempt.quiz.title }}</div>
+          <div class="badge bg-success mt-1">{{ attempt.percentage }}%</div>
+          <a
+            href="{% url 'quiz_result' attempt.quiz.id %}"
+            class="btn btn-outline-primary btn-sm mt-2"
+            >View Ranking</a
+          >
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<h5 class="fw-bold mb-3">
+  Available Quizzes
+</h5>
+<div class="row g-4">
+  {% for quiz in quizzes %}
+  <div class="col-md-4">
+    <div class="card quiz-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="p-2 rounded-3" style="background: #eef2ff">
+        </div>
+        {% if quiz.id in attempted_ids %}
+        <span class="badge bg-success">Completed</span>
+        {% else %}
+        <span class="badge bg-warning text-dark">Not Attempted</span>
+        {% endif %}
+      </div>
+      <h5 class="fw-bold">{{ quiz.title }}</h5>
+      <p class="text-muted small">{{ quiz.description }}</p>
+      <div class="text-muted small mb-3">
+        {{ quiz.question_count }}
+        Questions
+      </div>
+      {% if quiz.id in attempted_ids %}
+      <a
+        href="{% url 'quiz_result' quiz.id %}"
+        class="btn btn-outline-primary mt-auto"
+      >
+        View Result
+      </a>
+      {% else %}
+      <a href="{% url 'take_quiz' quiz.id %}" class="btn btn-primary mt-auto">
+        Start Quiz
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="card p-5 text-center text-muted">
+      <p>No quizzes available yet. Check back soon!</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
